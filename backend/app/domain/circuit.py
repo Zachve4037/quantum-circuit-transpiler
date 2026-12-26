@@ -59,6 +59,16 @@ class Operation:
         if not isinstance(self.type, OperationType):
             raise TypeError("Operation type must be an OperationType.")
 
+        object.__setattr__(self, "qubits", tuple(self.qubits))
+        object.__setattr__(self, "parameters", tuple(self.parameters))
+        object.__setattr__(self, "classical_bits", tuple(self.classical_bits))
+
+        if not all(type(q) is int for q in self.qubits):
+            raise TypeError("Qubit indices must be integers.")
+
+        if not all(type(bit) is int for bit in self.classical_bits):
+            raise TypeError("Classical bit indices must be integers.")
+
         if not self.qubits:
             raise ValueError("An operation must target at least one qubit.")
 
@@ -111,9 +121,6 @@ class Operation:
                     "Two-qubit gates require two qubits, no parameters "
                     "and no classical bits."
                 )
-        object.__setattr__(self, "qubits", tuple(self.qubits))
-        object.__setattr__(self, "parameters", tuple(self.parameters))
-        object.__setattr__(self, "classical_bits", tuple(self.classical_bits))
 
 @dataclass(frozen=True)
 class Circuit:
@@ -122,6 +129,12 @@ class Circuit:
     operations: tuple[Operation, ...] = ()
 
     def __post_init__(self):
+        if type(self.qubit_count) is not int:
+            raise TypeError("Qubit count must be an integer.")
+
+        if type(self.classical_bit_count) is not int:
+            raise TypeError("Classical bit count must be an integer.")
+
         if self.qubit_count <= 0:
             raise ValueError("A circuit must contain at least one qubit.")
 

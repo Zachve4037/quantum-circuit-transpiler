@@ -109,3 +109,27 @@ def test_circuit_rejects_nonexistent_classical_bit():
                 ),
             ),
         )
+
+def test_operation_rejects_non_integer_qubit():
+    with pytest.raises(TypeError):
+        Operation(OperationType.H, (0.5,))
+
+
+def test_operation_rejects_boolean_qubit():
+    with pytest.raises(TypeError):
+        Operation(OperationType.H, (True,))
+
+
+def test_operation_rejects_invalid_type():
+    with pytest.raises(TypeError):
+        Operation("H", (0,))
+
+
+def test_circuit_rejects_non_integer_qubit_count():
+    with pytest.raises(TypeError):
+        Circuit(qubit_count=2.5)
+
+
+def test_circuit_rejects_boolean_qubit_count():
+    with pytest.raises(TypeError):
+        Circuit(qubit_count=True)
