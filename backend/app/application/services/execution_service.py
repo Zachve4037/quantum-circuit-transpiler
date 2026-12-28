@@ -5,6 +5,9 @@ from backend.app.domain.execution import (
     ExecutionResult,
 )
 from backend.app.domain.hardware import HardwareTarget
+from backend.app.domain.hardware_compatibility import (
+    HardwareCompatibilityValidator,
+)
 
 
 class ExecutionService:
@@ -24,10 +27,6 @@ class ExecutionService:
         target: HardwareTarget,
         options: ExecutionOptions,
     ) -> ExecutionResult:
-        """
-        Execute a circuit using the selected execution backend.
-        """
-
         self._validate_input(circuit, target, options)
 
         if not self._backend.supports_target(target):
@@ -35,6 +34,8 @@ class ExecutionService:
                 f"Backend '{self._backend.name}' does not support "
                 f"target '{target.name}'."
             )
+
+        HardwareCompatibilityValidator.validate(circuit, target)
 
         result = self._backend.execute(
             circuit,
@@ -63,8 +64,3 @@ class ExecutionService:
 
         if not isinstance(options, ExecutionOptions):
             raise TypeError("Options must be an ExecutionOptions.")
-
-        if circuit.qubit_count > target.qubit_count:
-            raise ValueError(
-                "Input circuit uses more qubits than the target supports."
-            )
