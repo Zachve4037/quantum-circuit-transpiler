@@ -8,15 +8,11 @@ from backend.app.domain.execution import (
     ExecutionResult,
     ExecutionStatus,
 )
-from backend.app.domain.hardware import HardwareTarget
+from backend.app.domain.hardware import HardwareTarget, TwoQubitGateSupport
 
 
 class FakeExecutionBackend(ExecutionBackend):
-    def __init__(
-        self,
-        result=None,
-        supported=True,
-    ):
+    def __init__(self, result=None, supported=True):
         self.result = result
         self.supported = supported
         self.called = False
@@ -54,7 +50,9 @@ def target():
             OperationType.H,
             OperationType.CX,
         }),
-        connectivity=frozenset({(0, 1)}),
+        two_qubit_gate_support=frozenset({
+            TwoQubitGateSupport(OperationType.CX, (0, 1)),
+        }),
         supports_measurement=True,
         supports_reset=False,
     )

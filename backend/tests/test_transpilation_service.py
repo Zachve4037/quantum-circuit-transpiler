@@ -5,7 +5,7 @@ from backend.app.application.services.transpilation_service import (
 )
 from backend.app.application.interfaces.transpiler import Transpiler
 from backend.app.domain.circuit import Circuit, Operation, OperationType
-from backend.app.domain.hardware import HardwareTarget
+from backend.app.domain.hardware import HardwareTarget, TwoQubitGateSupport
 from backend.app.domain.transpilation import TranspilationResult
 
 
@@ -38,7 +38,9 @@ def target():
             OperationType.H,
             OperationType.CX,
         }),
-        connectivity=frozenset({(0, 1)}),
+        two_qubit_gate_support=frozenset({
+            TwoQubitGateSupport(OperationType.CX, (0, 1)),
+        }),
         supports_measurement=True,
         supports_reset=False,
     )
